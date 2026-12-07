@@ -6,6 +6,7 @@ public struct Vehicle: Identifiable, Hashable, Sendable {
     public let cloudName: String
     public var name: String { VehicleAliases().name(vin: vin, fallback: cloudName) }
     public let platform: String
+    public var bleMetadata: VehicleBLEMetadata? = nil
     public var powertrain: String = "unknown"
     public var powertrainLabel: String? {
         ["fuel": "燃油", "hybrid": "混动", "electric": "纯电"][powertrain]
@@ -50,6 +51,7 @@ public struct Vehicle: Identifiable, Hashable, Sendable {
             .first(where: { !$0.isEmpty }) ?? "我的奇瑞"
         let platform = json["platform"].text
         try self.init(vin: vin, name: name, platform: platform)
+        bleMetadata = VehicleBLEMetadata(json, expectedVIN: vin)
         powertrain = try VehicleCapabilities.profile(json, protocolName: "chery")["powertrain"].text
         // Local Chery mapping confirmed by the 2026-11-30 pure-EV diagnostic sample.
         // Do not read engineType using another provider's enum.

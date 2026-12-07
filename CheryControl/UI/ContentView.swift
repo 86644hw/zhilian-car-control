@@ -382,6 +382,9 @@ struct GarageView: View {
     @State private var showHomeTopLayout = false
     @State private var showClimate = false
     @State private var showLocation = false
+    #if BLUETOOTH_KEYS_ENABLED
+    @State private var showBluetoothKey = false
+    #endif
 
     private let gridColumns = [
         GridItem(.flexible(), spacing: 10),
@@ -720,6 +723,19 @@ struct GarageView: View {
             }
             .environmentObject(model)
         }
+        #if BLUETOOTH_KEYS_ENABLED
+        .sheet(isPresented: $showBluetoothKey) {
+            NavigationStack {
+                SelfKeyView()
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("关闭") { showBluetoothKey = false }
+                        }
+                    }
+            }
+            .environmentObject(model)
+        }
+        #endif
 
     }
 
@@ -864,6 +880,20 @@ struct GarageView: View {
 
             Spacer()
 
+            #if BLUETOOTH_KEYS_ENABLED
+            Button {
+                showBluetoothKey = true
+            } label: {
+                Image(systemName: "key.horizontal.fill")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(theme.primaryText.opacity(0.88))
+                    .frame(width: 34, height: 34)
+                    .background(theme.pillSurface, in: Circle())
+                    .overlay(Circle().stroke(theme.borderGradient, lineWidth: 1))
+                    .shadow(color: theme.cardShadow, radius: 6, y: 2)
+            }
+            .accessibilityLabel("蓝牙钥匙")
+            #endif
 
             // Quick Light/Dark Toggle
             Button {
@@ -1468,6 +1498,22 @@ struct ProfileTabView: View {
 
                             Divider().overlay(theme.divider).padding(.leading, 58)
 
+                            #if BLUETOOTH_KEYS_ENABLED
+                            // 日常只保留一个钥匙入口，由页面按本机状态引导领取或连接。
+                            NavigationLink {
+                                SelfKeyView()
+                            } label: {
+                                StudioNavRow(
+                                    icon: "key.horizontal.fill",
+                                    iconBg: theme.statusReady,
+                                    title: "数字钥匙",
+                                    subtitle: "连接车辆 · 配对与连接状态",
+                                    theme: theme
+                                )
+                            }
+
+                            Divider().overlay(theme.divider).padding(.leading, 58)
+                            #endif
 
                             NavigationLink {
                                 AppUpdateView()
@@ -1579,6 +1625,26 @@ struct ProfileTabView: View {
                 }
             }
         }
+    }
+}
+
+private struct BluetoothSymbolShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width
+        let h = rect.height
+        var p = Path()
+        // Center spine
+        p.move(to: CGPoint(x: w * 0.50, y: 0))
+        p.addLine(to: CGPoint(x: w * 0.50, y: h))
+        // Upper loop
+        p.move(to: CGPoint(x: w * 0.50, y: 0))
+        p.addLine(to: CGPoint(x: w * 0.95, y: h * 0.27))
+        p.addLine(to: CGPoint(x: w * 0.08, y: h * 0.72))
+        // Lower loop
+        p.move(to: CGPoint(x: w * 0.50, y: h))
+        p.addLine(to: CGPoint(x: w * 0.95, y: h * 0.73))
+        p.addLine(to: CGPoint(x: w * 0.08, y: h * 0.28))
+        return p
     }
 }
 

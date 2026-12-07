@@ -66,6 +66,7 @@ struct DiagnosticView: View {
             Text("只删这台手机上的记录，不影响钥匙和其他设置。")
                 .font(.caption).foregroundStyle(.secondary)
         }
+        sniffSection
     }
 
     // MARK: - 调试包：完整诊断
@@ -92,6 +93,52 @@ struct DiagnosticView: View {
                 .font(.caption).foregroundStyle(.secondary)
             Button("清空本机日志", role: .destructive) { confirmingClear = true }
         }
+        sniffSection
+    }
+
+    // MARK: - 广播采样
+
+    /// 面向「蓝牙连不上、又被要求输入配对码」这一类问题。
+    /// 只被动接收广播，不连接、不配对、不写特征，所以放在发行版里也不会改变车端状态。
+    @ViewBuilder
+    private var sniffSection: some View {
+        #if BLUETOOTH_KEYS_ENABLED
+        Section("车端广播采样") {
+            Button {
+                startSniff()
+            } label: {
+                Label(sniffing ? "正在接收广播…" : "抓一次车端广播（站在车边，约 6 秒）",
+                      systemImage: "antenna.radiowaves.left.and.right")
+            }
+            .disabled(sniffing)
+            Button {
+                startSniff(seconds: 120)
+            } label: {
+                Label(sniffing ? "正在接收广播…" : "连续记录 2 分钟（用来和官方显示的码对时）",
+                      systemImage: "timer")
+            }
+            .disabled(sniffing)
+            Text("只接收车端广播，不连接、不配对、不发任何指令，不会改变车上的状态。\n长记录用法：先在另一台手机上点开它，再打开官方 App 连车。官方页面会显示一串 6 位数，把它连同这份记录一起发我，就能确定码是从哪条广播算出来的。")
+                .font(.caption).foregroundStyle(.secondary)
+            if !sniffStatus.isEmpty {
+                Text(sniffStatus).font(.caption).foregroundStyle(.orange)
+            }
+        }
+        #endif
+    }
+
+    private func startSniff(seconds: TimeInterval = 6) {
+        #if BLUETOOTH_KEYS_ENABLED
+        sniffing = true
+        sniffStatus = seconds > 10
+            ? "正在连续记录，别锁屏、别离开车边；这期间去另一台手机上打开官方 App 连车。"
+            : "正在接收，站在车边 3 米内，过程中别锁屏。"
+        BroadcastSniffer.shared.sniff(seconds: seconds) { text in
+            sniffing = false
+            sniffStatus = ""
+            sniffReport = SniffReport(text: text)
+        }
+        #endif
     }
 
     private var title: String {
