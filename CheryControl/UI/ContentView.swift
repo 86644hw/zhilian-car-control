@@ -1582,26 +1582,6 @@ struct ProfileTabView: View {
     }
 }
 
-private struct BluetoothSymbolShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let w = rect.width
-        let h = rect.height
-        var p = Path()
-        // Center spine
-        p.move(to: CGPoint(x: w * 0.50, y: 0))
-        p.addLine(to: CGPoint(x: w * 0.50, y: h))
-        // Upper loop
-        p.move(to: CGPoint(x: w * 0.50, y: 0))
-        p.addLine(to: CGPoint(x: w * 0.95, y: h * 0.27))
-        p.addLine(to: CGPoint(x: w * 0.08, y: h * 0.72))
-        // Lower loop
-        p.move(to: CGPoint(x: w * 0.50, y: h))
-        p.addLine(to: CGPoint(x: w * 0.95, y: h * 0.73))
-        p.addLine(to: CGPoint(x: w * 0.08, y: h * 0.28))
-        return p
-    }
-}
-
 private struct StudioFeatureTile: View {
     let title: String
     let subtitle: String

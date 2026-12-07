@@ -105,7 +105,7 @@ final class AppModel: ObservableObject {
     // App Intents and the UI share this model/service, busy guard and durable journal.
     private func shortcutOperation<T>(_ work: (any VehicleServing) async throws -> T) async throws -> T {
         await initializationTask?.value
-        guard loggedIn, !isDemo, let service else { throw VehicleShortcutError("请先打开奇瑞车控并登录真实账号。") }
+        guard loggedIn, !isDemo, let service else { throw VehicleShortcutError("请先打开智联车控并登录真实账号。") }
         guard !isBusy else { throw VehicleShortcutError("App 正在处理其他操作，请稍后再试。") }
         isBusy = true
         defer { isBusy = false }

@@ -28,12 +28,12 @@ with tempfile.TemporaryDirectory() as temporary:
     manifest = json.loads((component / 'manifest.json').read_text())
     manifest['requirements'] = ['requests>=2.31', 'cryptography>=42']
     (component / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')
-    (stage / '安装说明.txt').write_text('''奇瑞车控 HA 测试版 0.1.0（内置 SDK 0.10.1）
+    (stage / '安装说明.txt').write_text('''智联车控 HA 测试版 0.1.0（内置 SDK 0.10.1）
 
 1. 解压，把 custom_components/chery_control 整个目录复制到 HA 的 /config/custom_components/ 下。
    最终路径应为 /config/custom_components/chery_control/manifest.json。
 2. 重启 Home Assistant。首次加载需联网安装 requests、cryptography 依赖，无需手动安装 SDK。
-3. 设置 → 设备与服务 → 添加集成 → 搜索“奇瑞车控”，输入奇瑞手机号、密码。
+3. 设置 → 设备与服务 → 添加集成 → 搜索“智联车控”，输入奇瑞手机号、密码。
 4. 登录成功后，每辆车显示为独立设备，每五分钟读取云端车况快照。
 
 本版仅支持奇瑞密码登录及状态读取，不提供车控。验证码/滑块登录尚不支持。

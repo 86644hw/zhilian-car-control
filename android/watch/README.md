@@ -1,4 +1,4 @@
-# 奇瑞车控 · Watch 5 APK 测试版 0.2.0
+# 智联车控 · Watch 5 APK 测试版 0.2.0
 
 目标是支持 APK 的国行 Xiaomi Watch 5，不是 REDMI Watch 5 的 Vela 快应用。不依赖 Google Play Services 或 Wear OS API；最低 Android 8/API 26。尚未连接 Watch 5 实机，安装兼容性、系统键盘、网络、Keystore 和后台限制需实测。
 

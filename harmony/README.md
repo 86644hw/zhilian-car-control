@@ -1,4 +1,4 @@
-# 奇瑞车控 · HarmonyOS
+# 智联车控 · HarmonyOS
 
 基于现有 iOS App 功能和风格实现的 ArkTS / ArkUI 原生应用，使用 `../sdk/chery-vehicle-sdk/harmony/chery` 本地 HAR 源码模块。不是安卓兼容包。
 

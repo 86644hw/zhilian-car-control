@@ -217,7 +217,7 @@ struct Index {
         Button(this.cooldown > 0 ? this.cooldown + 's 后重发' : '获取验证码').backgroundColor(CARD).fontColor(MINT).enabled(!this.busy && this.ready && this.cooldown === 0 && /^[0-9]{11}$/.test(this.phone)).onClick(() => this.sendSMS())
       }
       Button(this.busy ? '正在处理…' : '登录').width('100%').height(52).backgroundColor(MINT).fontColor(BG).enabled(this.ready && !this.busy && /^[0-9]{11}$/.test(this.phone) && (this.sms ? this.secret.length >= 4 && !!this.secret.trim() : !!this.secret)).onClick(() => this.login())
-      Text('凭证由本机安全存储保护\n奇瑞车控 0.4.3 · HarmonyOS').fontSize(12).fontColor('#A6B1AC').textAlign(TextAlign.Center)
+      Text('凭证由本机安全存储保护\n智联车控 0.4.3 · HarmonyOS').fontSize(12).fontColor('#A6B1AC').textAlign(TextAlign.Center)
     }.alignItems(HorizontalAlign.Start).padding({ top: 40, bottom: 24 })
   }
   @Builder
@@ -228,7 +228,7 @@ struct Index {
         Button(this.settings ? '返回' : '设置').backgroundColor(CARD).fontColor(MINT).enabled(!this.busy).onClick(() => { this.settings = !this.settings; if (!this.settings) { this.refresh(); } })
       }
       if (this.settings) {
-        Text('奇瑞车控\n0.4.3（9）· HarmonyOS\n支持 HarmonyOS 6.1.0 及以上').fontColor('#FFFFFF').fontSize(18).lineHeight(30)
+        Text('智联车控\n0.4.3（9）· HarmonyOS\n支持 HarmonyOS 6.1.0 及以上').fontColor('#FFFFFF').fontSize(18).lineHeight(30)
         Text('当前版本提供云端车控。解锁、尾门、寻车和空调需具体车型支持。').fontColor('#A6B1AC')
         Row({ space: 12 }) {
           Text('车控前弹窗确认').fontColor('#FFFFFF').layoutWeight(1)
