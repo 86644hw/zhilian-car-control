@@ -2,7 +2,8 @@ name: Build IPA
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-14
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -10,6 +11,9 @@ jobs:
           sed -i '' -e 's/cn\.local\.CheryControl/local.cherylite.vehicle/g' -e 's/"智联车控"/"奇瑞"/g' -e 's/MARKETING_VERSION = 0\.5\.16/MARKETING_VERSION = 0.1.41/g' -e 's/CURRENT_PROJECT_VERSION = 246/CURRENT_PROJECT_VERSION = 51/g' "$PBX"
           sed -i '' 's/@State private var useSMS = false/@State private var useSMS = true/' CheryControl/UI/ContentView.swift
           sed -i '' -e 's/, C00000000000000000000039);/);/' -e 's/dependencies = (C00000000000000000000033);/dependencies = ();/' "$PBX"
+          echo "--- 改后 ---"
+          grep -o 'PRODUCT_BUNDLE_IDENTIFIER = [^;]*' "$PBX" | sort -u
+          grep -n 'useSMS = ' CheryControl/UI/ContentView.swift
       - run: |
           xcodebuild -project CheryControl.xcodeproj -target CheryControl -configuration Release -sdk iphoneos SYMROOT="$PWD/build" OBJROOT="$PWD/build/obj" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
       - run: |
@@ -17,6 +21,7 @@ jobs:
           cp -R build/Release-iphoneos/CheryControl.app stage/Payload/
           rm -rf stage/Payload/CheryControl.app/_CodeSignature
           cd stage && zip -qry ../chery.ipa Payload
+          shasum -a 256 ../chery.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: chery-ipa
