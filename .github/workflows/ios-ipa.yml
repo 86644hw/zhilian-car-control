@@ -6,11 +6,9 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: 选 Xcode
+      - name: 选 Xcode 16.4
         run: |
-          echo "已装 Xcode:"; ls -d /Applications/Xcode*.app
-          XC=$(ls -d /Applications/Xcode_16.*.app 2>/dev/null | sort -V | head -1)
-          [ -n "$XC" ] && sudo xcode-select -s "$XC/Contents/Developer"
+          sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
           xcodebuild -version
       - name: 改标识与登录
         run: |
@@ -22,15 +20,17 @@ jobs:
       - name: 构建
         run: |
           set -o pipefail
-          xcodebuild -project CheryControl.xcodeproj -target CheryControl -configuration Release -sdk iphoneos SYMROOT="$PWD/build" OBJROOT="$PWD/build/obj" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee build.log | tail -n 30
+          xcodebuild -project CheryControl.xcodeproj -target CheryControl -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' SYMROOT="$PWD/build" OBJROOT="$PWD/build/obj" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee build.log | tail -n 30
       - name: 打包 IPA
         if: success()
         run: |
+          ls -d build/Release-iphoneos/*.app
           mkdir -p stage/Payload
           cp -R build/Release-iphoneos/CheryControl.app stage/Payload/
           rm -rf stage/Payload/CheryControl.app/_CodeSignature
           cd stage && zip -qry ../chery.ipa Payload
           shasum -a 256 ../chery.ipa
+          du -h ../chery.ipa
       - uses: actions/upload-artifact@v4
         if: success()
         with:
