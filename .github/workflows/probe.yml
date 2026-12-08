@@ -1,0 +1,16 @@
+name: Probe
+on: [workflow_dispatch]
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-13]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - run: |
+          uname -m
+          sw_vers
+          xcodebuild -version
+          ls -d /Applications/Xcode*.app
